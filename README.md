@@ -1,0 +1,1 @@
+# jumia-email-template-generator-tool
