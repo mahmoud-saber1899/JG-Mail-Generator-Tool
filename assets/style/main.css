@@ -326,3 +326,37 @@ button {
     margin-top: 8px;
   }
 }
+
+/* Add Custom Column Styles */
+.add-column-group {
+  display: flex;
+  gap: 15px;
+  align-items: flex-end;
+  margin-bottom: 25px;
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+
+.add-column-group .input-wrapper {
+  flex: 1;
+}
+
+.add-column-group .add-btn {
+  margin-bottom: 2px;
+  width: auto;
+  min-width: 100px;
+}
+
+@media (max-width: 600px) {
+  .add-column-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .add-column-group .add-btn {
+    margin-top: 10px;
+    width: 100%;
+  }
+}

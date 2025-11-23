@@ -1,34 +1,9 @@
 // Available attributes from Excel headers
-const availableAttributes = [
-  "id",
-  "delivered",
-  "quality",
-  "stock",
-  "date_stock_flg",
-  "update_mom",
-  "image_link",
-  "dsc_original_price",
-  "cod_brand_id",
-  "mtr_rating",
-  "mtr_rating_count",
-  "mtr_price_discount",
-  "dsc_brand_name",
-  "dsc_product_brand_name",
-  "flash_sale_start_hour",
-  "title",
-  "link",
-  "category_name_l1",
-  "category_name_l2",
-  "category_name_l3",
-];
+// Available attributes from Excel headers
+const availableAttributes = [];
 
 // Default selected attributes with their header texts
-const defaultSelectedAttributes = {
-  quality: { selected: true, headerText: "Quality" },
-  stock: { selected: true, headerText: "Stock" },
-  dsc_original_price: { selected: true, headerText: "Price" },
-  title: { selected: true, headerText: "SKU" },
-};
+const defaultSelectedAttributes = {};
 
 // Format attribute name to display text
 function formatAttributeName(attr) {
@@ -105,6 +80,74 @@ function getSelectedAttributes() {
   });
 
   return attributes;
+}
+
+// Add new column
+function addNewColumn() {
+  const nameInput = document.getElementById("new-attr-name");
+  const headerInput = document.getElementById("new-attr-header");
+
+  const name = nameInput.value.trim();
+  const header = headerInput.value.trim();
+
+  if (!name) {
+    alert("Please enter an attribute name");
+    return;
+  }
+
+  if (!header) {
+    alert("Please enter header text");
+    return;
+  }
+
+  // Check if already exists
+  const existingCheckbox = document.getElementById(`attr-${name}`);
+  if (existingCheckbox) {
+    alert("This attribute already exists");
+    return;
+  }
+
+  const attributesList = document.getElementById("attributes-list");
+
+  const attributeItem = document.createElement("div");
+  attributeItem.className = "attribute-item";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.id = `attr-${name}`;
+  checkbox.value = name;
+  checkbox.checked = true;
+
+  const label = document.createElement("label");
+  label.htmlFor = `attr-${name}`;
+  label.textContent = name;
+
+  const headerTextInput = document.createElement("input");
+  headerTextInput.type = "text";
+  headerTextInput.className = "header-text-input";
+  headerTextInput.placeholder = "Header text";
+  headerTextInput.value = header;
+  headerTextInput.style.display = "inline-block";
+
+  // Toggle header input visibility when checkbox changes
+  checkbox.addEventListener("change", function () {
+    headerTextInput.style.display = this.checked ? "inline-block" : "none";
+    updatePreview();
+  });
+
+  // Update preview when header text changes
+  headerTextInput.addEventListener("input", updatePreview);
+
+  attributeItem.appendChild(checkbox);
+  attributeItem.appendChild(label);
+  attributeItem.appendChild(headerTextInput);
+  attributesList.appendChild(attributeItem);
+
+  // Clear inputs
+  nameInput.value = "";
+  headerInput.value = "";
+
+  updatePreview();
 }
 
 // Generate the template
@@ -218,7 +261,7 @@ function generateTemplate() {
                     <!-- Footer -->
                     <tr>
                         <td style="padding: 20px; text-align: center; background-color: #f9f9f9; border-radius: 0 0 12px 12px;">
-                            <p style="margin: 0; color: #999; font-size: 14px;">© 2025 Jumia. All rights reserved.</p>
+                            
                         </td>
                     </tr>
                 </table>
@@ -240,6 +283,13 @@ function updatePreview() {
 
 // Show generated code
 function showGeneratedCode() {
+  const collectionName = document.getElementById("collection-name").value.trim();
+  if (!collectionName) {
+    alert("Please enter a Recommendation Name.");
+    document.getElementById("collection-name").focus();
+    return;
+  }
+
   const template = generateTemplate();
   document.getElementById("generated-code").textContent = template;
 
@@ -260,33 +310,17 @@ function showNotification() {
 }
 
 // Reset to default
+// Reset to default
 function resetToDefault() {
-  document.getElementById("collection-name").value = "Test17Sep";
-  document.getElementById("header-title").value = "Test17Sep";
-  document.getElementById("body-title").value = "Our Products";
-  document.getElementById("intro-text").value =
-    "Here are the products currently available in our Test17Sep collection:";
-  document.getElementById("no-products-text").value =
-    "No products available in this collection at this time.";
-  document.getElementById("closing-text").value =
-    "If you have any questions about our products, please don't hesitate to contact us.";
+  document.getElementById("collection-name").value = "";
+  document.getElementById("header-title").value = "";
+  document.getElementById("body-title").value = "";
+  document.getElementById("intro-text").value = "";
+  document.getElementById("no-products-text").value = "";
+  document.getElementById("closing-text").value = "";
 
   // Reset attributes
-  document
-    .querySelectorAll('#attributes-list input[type="checkbox"]')
-    .forEach((checkbox) => {
-      const attr = checkbox.value;
-      checkbox.checked = defaultSelectedAttributes[attr]
-        ? defaultSelectedAttributes[attr].selected
-        : false;
-
-      const headerInput =
-        checkbox.parentNode.querySelector(".header-text-input");
-      headerInput.value = defaultSelectedAttributes[attr]
-        ? defaultSelectedAttributes[attr].headerText
-        : formatAttributeName(attr);
-      headerInput.style.display = checkbox.checked ? "inline-block" : "none";
-    });
+  document.getElementById("attributes-list").innerHTML = "";
 
   updatePreview();
 }
@@ -306,6 +340,9 @@ function init() {
   document
     .getElementById("reset-btn")
     .addEventListener("click", resetToDefault);
+  document
+    .getElementById("add-column-btn")
+    .addEventListener("click", addNewColumn);
 
   // Update preview when any input changes
   document.querySelectorAll("input, textarea").forEach((element) => {
